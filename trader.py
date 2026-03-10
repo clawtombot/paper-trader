@@ -186,13 +186,10 @@ def llm_decide(signals: dict, current_positions: list) -> dict:
     """Send signals to Claude and get a trading decision. Falls back to rule-based if LLM unavailable."""
     import anthropic
 
-    api_key = os.getenv("ANTHROPIC_API_KEY")
-    if not api_key:
-        print("[llm] No ANTHROPIC_API_KEY — using rule-based decision engine")
-        return rule_based_decide(signals, current_positions)
-
-    base_url = os.getenv("ANTHROPIC_BASE_URL")
-    client = anthropic.Anthropic(api_key=api_key, **({"base_url": base_url} if base_url else {}))
+    client = anthropic.Anthropic(
+        api_key=os.getenv("ANTHROPIC_API_KEY", "dummy"),
+        base_url=os.getenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com"),
+    )
 
     positions_text = json.dumps(current_positions, indent=2) if current_positions else "None"
 
@@ -207,31 +204,37 @@ Max per trade: ${PAPER_CAPITAL * POSITION_SIZE:.2f}
 
 Based on these signals, what is your trading decision?"""
 
-    response = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=512,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
-    )
-
-    raw = response.content[0].text.strip()
-
-    # Strip markdown code fences if present
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-        raw = raw.strip()
-
     try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        # Fallback: extract JSON from response
-        import re
-        match = re.search(r'\{.*\}', raw, re.DOTALL)
-        if match:
-            return json.loads(match.group())
-        raise ValueError(f"Could not parse LLM response as JSON: {raw}")
+        response = client.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=512,
+            system=SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": user_message}],
+        )
+
+        raw = response.content[0].text.strip()
+
+        # Strip markdown code fences if present
+        if raw.startswith("```"):
+            raw = raw.split("```")[1]
+            if raw.startswith("json"):
+                raw = raw[4:]
+            raw = raw.strip()
+
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            import re
+            match = re.search(r'\{.*\}', raw, re.DOTALL)
+            if match:
+                return json.loads(match.group())
+            raise ValueError(f"Could not parse LLM response as JSON: {raw}")
+
+    except Exception as e:
+        print(f"[llm] LLM call failed ({e}) — falling back to rule-based engine")
+        result = rule_based_decide(signals, current_positions)
+        result["engine"] = "rule-based-fallback"
+        return result
 
 
 # ---------------------------------------------------------------------------
@@ -406,7 +409,47 @@ def run_cycle(dry_run: bool = False) -> dict:
     result["log_id"] = log_id
     print(f"\n[logger] Trade logged (id={log_id})")
 
+    # Step 6: Write static status snapshot for offline dashboard
+    dump_status_json(signals, decision, result.get("order"))
+
     return result
+
+
+def dump_status_json(signals: dict, decision: dict, order: dict | None = None):
+    """Write status/last_status.json so the dashboard has data even when the API server is offline."""
+    from logger import get_today_trades, get_all_trades
+    try:
+        today = get_today_trades()
+        trades = get_all_trades(limit=20)
+        today_pnl = sum(t.get("pnl") or 0 for t in today)
+        summary = {"total_trades": len(trades), "today_trades": len(today), "today_pnl": today_pnl}
+
+        payload = {
+            "portfolio": {
+                "equity": 500.0,
+                "cash": 500.0,
+                "unrealized_pnl": 0.0,
+                "note": "Static snapshot — connect Alpaca for live data",
+            },
+            "positions": [],
+            "signals": {
+                "macro": signals.get("macro", {}),
+                "sentiment": signals.get("sentiment", {}),
+            },
+            "today_trades": len(today),
+            "today_pnl": today_pnl,
+            "summary": summary,
+            "last_decision": decision,
+            "last_order": order,
+            "snapshot_time": datetime.now(timezone.utc).isoformat(),
+            "trades": trades,
+        }
+
+        out = Path(__file__).parent / "status" / "last_status.json"
+        out.write_text(json.dumps(payload, indent=2, default=str))
+        print(f"[snapshot] Written → {out}")
+    except Exception as e:
+        print(f"[snapshot] Failed to write status snapshot: {e}")
 
 
 # ---------------------------------------------------------------------------

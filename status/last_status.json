@@ -1,0 +1,98 @@
+{
+  "portfolio": {
+    "equity": 500.0,
+    "cash": 500.0,
+    "unrealized_pnl": 0.0,
+    "note": "Static snapshot \u2014 connect Alpaca for live data"
+  },
+  "positions": [],
+  "signals": {
+    "macro": {
+      "regime": "uncertain",
+      "rate_direction": "neutral",
+      "fed_tone": "neutral (hawk:0 dove:0)",
+      "cpi_yoy": null,
+      "unemployment": 4.4,
+      "sector_bias": "XLF",
+      "confidence": 0.55,
+      "trigger_events": [
+        "Minutes of the Board's discount rate meetings on January 20 and 28, 2026"
+      ]
+    },
+    "sentiment": {
+      "fear_greed_score": 13,
+      "fear_greed_label": "Extreme Fear",
+      "market_bias": "risk_off",
+      "wsb_bullish": [
+        "SPY",
+        "ORCL",
+        "USO",
+        "QQQ",
+        "NVDA"
+      ],
+      "wsb_bearish": []
+    }
+  },
+  "today_trades": 3,
+  "today_pnl": 0,
+  "summary": {
+    "total_trades": 3,
+    "today_trades": 3,
+    "today_pnl": 0
+  },
+  "last_decision": {
+    "action": "hold",
+    "symbol": null,
+    "qty": null,
+    "reasoning": "Fear & Greed at 13 (Extreme Fear) \u2014 holding cash, waiting for stabilization before rotation.",
+    "confidence": 0.3,
+    "hold_target_days": null,
+    "engine": "rule-based-fallback"
+  },
+  "last_order": null,
+  "snapshot_time": "2026-03-10T22:59:31.856430+00:00",
+  "trades": [
+    {
+      "id": 3,
+      "timestamp": "2026-03-10T22:59:31.847130+00:00",
+      "symbol": "HOLD",
+      "side": "hold",
+      "qty": 0.0,
+      "price": null,
+      "order_id": null,
+      "signal_json": "{\"macro\": {\"regime\": \"uncertain\", \"rate_direction\": \"neutral\", \"fed_tone\": \"neutral (hawk:0 dove:0)\", \"cpi_yoy\": null, \"unemployment\": 4.4, \"sector_bias\": \"XLF\", \"confidence\": 0.55, \"trigger_events\": [\"Minutes of the Board's discount rate meetings on January 20 and 28, 2026\"]}, \"sentiment\": {\"fear_greed_score\": 13, \"fear_greed_label\": \"Extreme Fear\", \"market_bias\": \"risk_off\", \"wsb_bullish\": [\"SPY\", \"ORCL\", \"USO\", \"QQQ\", \"NVDA\"], \"wsb_bearish\": []}, \"earnings_upcoming\": [\"AAPL reports 2026-03-13 amc\", \"NVDA reports 2026-03-15 amc\", \"JPM reports 2026-03-09 bmo (EPS surprise +8.3%)\"], \"timestamp\": \"2026-03-10T22:59:31.325273+00:00\"}",
+      "reasoning": "Fear & Greed at 13 (Extreme Fear) \u2014 holding cash, waiting for stabilization before rotation.",
+      "outcome": "open",
+      "pnl": null,
+      "notes": null
+    },
+    {
+      "id": 2,
+      "timestamp": "2026-03-10T22:58:30.793318+00:00",
+      "symbol": "HOLD",
+      "side": "hold",
+      "qty": 0.0,
+      "price": null,
+      "order_id": null,
+      "signal_json": "{\"macro\": {\"regime\": \"uncertain\", \"rate_direction\": \"neutral\", \"fed_tone\": \"neutral (hawk:0 dove:0)\", \"cpi_yoy\": null, \"unemployment\": 4.4, \"sector_bias\": \"XLF\", \"confidence\": 0.55, \"trigger_events\": [\"Minutes of the Board's discount rate meetings on January 20 and 28, 2026\"]}, \"sentiment\": {\"fear_greed_score\": 13, \"fear_greed_label\": \"Extreme Fear\", \"market_bias\": \"risk_off\", \"wsb_bullish\": [\"SPY\", \"ORCL\", \"USO\", \"QQQ\", \"NVDA\"], \"wsb_bearish\": []}, \"earnings_upcoming\": [\"AAPL reports 2026-03-13 amc\", \"NVDA reports 2026-03-15 amc\", \"JPM reports 2026-03-09 bmo (EPS surprise +8.3%)\"], \"timestamp\": \"2026-03-10T22:58:30.297523+00:00\"}",
+      "reasoning": "Fear & Greed at 13 (Extreme Fear) \u2014 holding cash, waiting for stabilization before rotation.",
+      "outcome": "open",
+      "pnl": null,
+      "notes": null
+    },
+    {
+      "id": 1,
+      "timestamp": "2026-03-10T22:49:30.265310+00:00",
+      "symbol": "HOLD",
+      "side": "hold",
+      "qty": 0.0,
+      "price": null,
+      "order_id": null,
+      "signal_json": "{\"macro\": {\"regime\": \"uncertain\", \"rate_direction\": \"neutral\", \"fed_tone\": \"neutral (hawk:0 dove:0)\", \"cpi_yoy\": null, \"unemployment\": 4.4, \"sector_bias\": \"XLF\", \"confidence\": 0.55, \"trigger_events\": [\"Minutes of the Board's discount rate meetings on January 20 and 28, 2026\"]}, \"sentiment\": {\"fear_greed_score\": 13, \"fear_greed_label\": \"Extreme Fear\", \"market_bias\": \"risk_off\", \"wsb_bullish\": [\"SPY\", \"ORCL\", \"USO\", \"QQQ\", \"NVDA\"], \"wsb_bearish\": []}, \"earnings_upcoming\": [\"AAPL reports 2026-03-13 amc\", \"NVDA reports 2026-03-15 amc\", \"JPM reports 2026-03-09 bmo (EPS surprise +8.3%)\"], \"timestamp\": \"2026-03-10T22:49:29.941553+00:00\"}",
+      "reasoning": "Fear & Greed at 13 (Extreme Fear) \u2014 holding cash, waiting for stabilization before rotation.",
+      "outcome": "open",
+      "pnl": null,
+      "notes": null
+    }
+  ]
+}

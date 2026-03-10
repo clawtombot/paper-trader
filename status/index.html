@@ -121,13 +121,22 @@
       if (statusRes && statusRes.ok) {
         const s = await statusRes.json();
         renderStatus(s);
+        if (tradesRes && tradesRes.ok) {
+          const t = await tradesRes.json();
+          renderTrades(t);
+        }
       } else {
-        renderOffline();
-      }
-
-      if (tradesRes && tradesRes.ok) {
-        const t = await tradesRes.json();
-        renderTrades(t);
+        // API offline — try static snapshot written by trader.py after each cycle
+        const snapRes = await fetch(`${window.location.origin}/last_status.json`).catch(() => null);
+        if (snapRes && snapRes.ok) {
+          const snap = await snapRes.json();
+          renderStatus(snap);
+          if (snap.trades) renderTrades(snap.trades);
+          document.getElementById('last-update').textContent =
+            `snapshot ${snap.snapshot_time ? snap.snapshot_time.slice(0,19).replace('T',' ') : '?'} UTC (offline)`;
+        } else {
+          renderOffline();
+        }
       }
     } catch(e) {
       renderOffline();
