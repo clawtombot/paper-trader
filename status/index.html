@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Trader — PHANTOM</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #070712; --surface: #0d0d20; --border: #1a1a38;
+      --accent: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+      --text: #c9c9e0; --muted: #4b4b72; --blue: #3b82f6;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; min-height: 100vh; padding: 1.5rem; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 0.9rem; letter-spacing: 0.15em; color: var(--accent); }
+    .ts { font-size: 0.65rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1rem; }
+    .card-label { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.4rem; }
+    .card-value { font-size: 1.4rem; font-weight: bold; }
+    .card-sub { font-size: 0.65rem; color: var(--muted); margin-top: 0.2rem; }
+    .green { color: var(--accent); }
+    .warn { color: var(--warn); }
+    .red { color: var(--danger); }
+    .blue { color: var(--blue); }
+    .section { margin-bottom: 1.5rem; }
+    .section-title { font-size: 0.65rem; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    th { text-align: left; color: var(--muted); font-weight: normal; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); font-size: 0.6rem; letter-spacing: 0.08em; }
+    td { padding: 0.5rem; border-bottom: 1px solid #111125; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.6rem; letter-spacing: 0.05em; }
+    .badge-buy { background: #14532d; color: var(--accent); }
+    .badge-sell { background: #450a0a; color: var(--danger); }
+    .badge-hold { background: #1c1c38; color: var(--muted); }
+    .badge-open { background: #1e3a5f; color: var(--blue); }
+    .badge-closed { background: #1a1a38; color: var(--muted); }
+    .signal-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #111125; font-size: 0.72rem; }
+    .signal-row:last-child { border-bottom: none; }
+    .signal-key { color: var(--muted); font-size: 0.65rem; }
+    .no-data { color: var(--muted); font-size: 0.72rem; font-style: italic; padding: 0.5rem 0; }
+    footer { font-size: 0.6rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 0.75rem; display: flex; justify-content: space-between; }
+    .refresh { font-size: 0.6rem; color: var(--muted); cursor: pointer; background: none; border: none; color: var(--muted); font-family: inherit; }
+    .refresh:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⬡ PAPER TRADER — PHANTOM LAB</h1>
+  <div class="ts" id="last-update">Loading...</div>
+</header>
+
+<!-- KPI grid -->
+<div class="grid" id="kpi-grid">
+  <div class="card">
+    <div class="card-label">PORTFOLIO VALUE</div>
+    <div class="card-value" id="kpi-value">—</div>
+    <div class="card-sub" id="kpi-pnl">loading...</div>
+  </div>
+  <div class="card">
+    <div class="card-label">OPEN POSITIONS</div>
+    <div class="card-value" id="kpi-positions">—</div>
+    <div class="card-sub" id="kpi-symbols">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">TODAY'S TRADES</div>
+    <div class="card-value" id="kpi-today">—</div>
+    <div class="card-sub" id="kpi-today-pnl">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">FEAR & GREED</div>
+    <div class="card-value" id="kpi-fg">—</div>
+    <div class="card-sub" id="kpi-fg-label">—</div>
+  </div>
+</div>
+
+<!-- Signal dashboard -->
+<div class="section">
+  <div class="section-title">SIGNAL DASHBOARD</div>
+  <div id="signals-panel">
+    <div class="no-data">Fetching signals...</div>
+  </div>
+</div>
+
+<!-- Open positions -->
+<div class="section">
+  <div class="section-title">OPEN POSITIONS</div>
+  <div id="positions-panel">
+    <div class="no-data">No open positions</div>
+  </div>
+</div>
+
+<!-- Trade log -->
+<div class="section">
+  <div class="section-title">TRADE LOG (last 20)</div>
+  <div id="trades-panel">
+    <div class="no-data">No trades yet</div>
+  </div>
+</div>
+
+<footer>
+  <span>PHANTOM PAPER TRADER · MACRO SECTOR ROTATION · $500 PAPER CAPITAL</span>
+  <button class="refresh" onclick="load()">↺ REFRESH</button>
+</footer>
+
+<script>
+  const API = window.location.origin.includes('localhost')
+    ? 'http://localhost:8080'
+    : window.location.origin;
+
+  async function load() {
+    document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+    try {
+      const [statusRes, tradesRes] = await Promise.all([
+        fetch(`${API}/api/status`).catch(() => null),
+        fetch(`${API}/api/trades`).catch(() => null),
+      ]);
+
+      if (statusRes && statusRes.ok) {
+        const s = await statusRes.json();
+        renderStatus(s);
+      } else {
+        renderOffline();
+      }
+
+      if (tradesRes && tradesRes.ok) {
+        const t = await tradesRes.json();
+        renderTrades(t);
+      }
+    } catch(e) {
+      renderOffline();
+    }
+  }
+
+  function renderStatus(s) {
+    // KPIs
+    const value = s.portfolio?.equity ?? 500;
+    const pnl = s.portfolio?.unrealized_pnl ?? 0;
+    document.getElementById('kpi-value').textContent = `$${Number(value).toFixed(2)}`;
+    document.getElementById('kpi-pnl').className = 'card-sub ' + (pnl >= 0 ? 'green' : 'red');
+    document.getElementById('kpi-pnl').textContent = `${pnl >= 0 ? '+' : ''}$${Number(pnl).toFixed(2)} unrealized`;
+
+    const positions = s.positions ?? [];
+    document.getElementById('kpi-positions').textContent = positions.length;
+    document.getElementById('kpi-symbols').textContent = positions.map(p => p.symbol).join(', ') || 'cash';
+
+    document.getElementById('kpi-today').textContent = s.today_trades ?? 0;
+    document.getElementById('kpi-today-pnl').textContent = `$${Number(s.today_pnl ?? 0).toFixed(2)} realized today`;
+
+    const fg = s.signals?.sentiment?.fear_greed_score;
+    const fgLabel = s.signals?.sentiment?.fear_greed_label ?? '—';
+    document.getElementById('kpi-fg').textContent = fg ?? '—';
+    const fgEl = document.getElementById('kpi-fg');
+    fgEl.className = 'card-value ' + (fg < 30 ? 'red' : fg > 65 ? 'green' : 'warn');
+    document.getElementById('kpi-fg-label').textContent = fgLabel;
+
+    // Signals
+    const macro = s.signals?.macro ?? {};
+    const sentiment = s.signals?.sentiment ?? {};
+    const html = [
+      ['REGIME', macro.regime ?? '—', macro.regime === 'growth' ? 'green' : macro.regime === 'contraction' ? 'red' : 'warn'],
+      ['RATE DIRECTION', macro.rate_direction ?? '—', macro.rate_direction === 'dovish' ? 'green' : macro.rate_direction === 'hawkish' ? 'red' : ''],
+      ['CPI YoY', macro.cpi_latest != null ? `${macro.cpi_latest}%` : '—', ''],
+      ['UNEMPLOYMENT', macro.unemployment != null ? `${macro.unemployment}%` : '—', ''],
+      ['SECTOR BIAS', macro.sector_bias ?? '—', 'blue'],
+      ['CONFIDENCE', macro.confidence != null ? `${(macro.confidence * 100).toFixed(0)}%` : '—', ''],
+      ['MARKET BIAS', sentiment.market_bias ?? '—', sentiment.market_bias === 'risk_on' ? 'green' : sentiment.market_bias === 'risk_off' ? 'red' : ''],
+      ['WSB BULLISH', (sentiment.wsb_top_bullish ?? []).join(', ') || '—', 'green'],
+    ].map(([k, v, cls]) => `
+      <div class="signal-row">
+        <span class="signal-key">${k}</span>
+        <span class="${cls}">${v}</span>
+      </div>`).join('');
+    document.getElementById('signals-panel').innerHTML = html;
+
+    // Positions
+    if (positions.length === 0) {
+      document.getElementById('positions-panel').innerHTML = '<div class="no-data">No open positions — holding cash</div>';
+    } else {
+      document.getElementById('positions-panel').innerHTML = `
+        <table>
+          <tr><th>SYMBOL</th><th>QTY</th><th>ENTRY</th><th>VALUE</th><th>P&L</th></tr>
+          ${positions.map(p => `
+          <tr>
+            <td class="blue">${p.symbol}</td>
+            <td>${p.qty}</td>
+            <td>$${Number(p.avg_entry).toFixed(2)}</td>
+            <td>$${Number(p.market_value).toFixed(2)}</td>
+            <td class="${p.unrealized_pnl >= 0 ? 'green' : 'red'}">${p.unrealized_pnl >= 0 ? '+' : ''}$${Number(p.unrealized_pnl).toFixed(2)}</td>
+          </tr>`).join('')}
+        </table>`;
+    }
+  }
+
+  function renderTrades(trades) {
+    if (!trades || trades.length === 0) {
+      document.getElementById('trades-panel').innerHTML = '<div class="no-data">No trades logged yet</div>';
+      return;
+    }
+    document.getElementById('trades-panel').innerHTML = `
+      <table>
+        <tr><th>TIME</th><th>SIDE</th><th>SYMBOL</th><th>QTY</th><th>PRICE</th><th>STATUS</th><th>REASONING</th></tr>
+        ${trades.slice(0, 20).map(t => `
+        <tr>
+          <td class="muted" style="color:var(--muted)">${t.timestamp.slice(0, 19).replace('T', ' ')}</td>
+          <td><span class="badge badge-${t.side}">${t.side.toUpperCase()}</span></td>
+          <td class="blue">${t.symbol}</td>
+          <td>${t.qty || '—'}</td>
+          <td>${t.price ? '$' + Number(t.price).toFixed(2) : '—'}</td>
+          <td><span class="badge badge-${t.outcome}">${t.outcome}</span></td>
+          <td style="color:var(--muted);max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.reasoning || '—'}</td>
+        </tr>`).join('')}
+      </table>`;
+  }
+
+  function renderOffline() {
+    document.getElementById('signals-panel').innerHTML = '<div class="no-data" style="color:var(--danger)">⚠ Backend offline — run status_server.py</div>';
+  }
+
+  load();
+  setInterval(load, 30000);
+</script>
+
+</body>
+</html>
